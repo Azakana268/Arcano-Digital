@@ -145,8 +145,6 @@ El desarrollo se organiza con una rama principal `main` y ramas de desarrollo po
 - `feature/decks`
 - `feature/card-flip`
 
-Durante el desarrollo se integran cambios mediante `git merge`, incluyendo merges no fast-forward para evidenciar integracion de ramas. Tambien se contempla un conflicto manual en `resources/js/App.vue` para demostrar resolucion de conflictos.
-
 ## Declaracion de uso de IA
 
 Este proyecto usa IA local mediante Ollama para generar una interpretacion textual de apoyo. La respuesta se presenta como contenido reflexivo y no como consejo profesional, medico, legal o financiero.
