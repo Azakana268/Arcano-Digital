@@ -52,6 +52,19 @@ const error = ref('');
 const decks = ref([{ value: 'mazo_placeholder', label: 'Mazo placeholder', is_default: true }]);
 const selectedDeck = ref('mazo_placeholder');
 
+async function loadDecks() {
+  try {
+    const { data } = await axios.get('/api/decks');
+    decks.value = data.length ? data : decks.value;
+    if (!decks.value.some((deck) => deck.value === selectedDeck.value)) {
+      selectedDeck.value = decks.value.find((deck) => deck.is_default)?.value ?? decks.value[0].value;
+    }
+  } catch (exception) {
+    decks.value = [{ value: 'mazo_placeholder', label: 'Mazo placeholder', is_default: true }];
+    selectedDeck.value = 'mazo_placeholder';
+  }
+}
+
 async function createReading() {
   error.value = '';
   loading.value = true;
@@ -64,7 +77,15 @@ async function createReading() {
     const [{ data }] = await Promise.all([readingRequest, progressRequest]);
     await router.push(`/lectura/${data.id}`);
   } catch (exception) {
-    error.value = exception.response?.data?.message ?? 'No se pudo generar la lectura.';
+    const validationErrors = exception.response?.data?.errors;
+    error.value = validationErrors?.deck?.[0]
+      ?? validationErrors?.question?.[0]
+      ?? exception.response?.data?.message
+      ?? 'No se pudo generar la lectura.';
+
+    if (validationErrors?.deck) {
+      await loadDecks();
+    }
   } finally {
     loading.value = false;
     progress.value = 0;
@@ -104,15 +125,7 @@ function syncQuestionFromRoute() {
 
 onMounted(async () => {
   syncQuestionFromRoute();
-
-  try {
-    const { data } = await axios.get('/api/decks');
-    decks.value = data.length ? data : decks.value;
-    selectedDeck.value = decks.value.find((deck) => deck.is_default)?.value ?? decks.value[0].value;
-  } catch (exception) {
-    decks.value = [{ value: 'mazo_placeholder', label: 'Mazo placeholder', is_default: true }];
-    selectedDeck.value = 'mazo_placeholder';
-  }
+  await loadDecks();  
 });
 
 watch(() => route.query.q, syncQuestionFromRoute);
