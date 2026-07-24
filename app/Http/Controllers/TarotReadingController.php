@@ -23,7 +23,16 @@ class TarotReadingController extends Controller
     {
         $validated = $request->validate([
             'question' => ['required', 'string', 'min:5', 'max:800'],
-            'deck' => ['nullable', 'string', 'max:80'],
+            'deck' => [
+                'nullable',
+                'string',
+                'max:80',
+                function ($attribute, $value, $fail) use ($deckAssetService) {
+                    if (! $deckAssetService->exists($value)) {
+                        $fail('El mazo seleccionado ya no está disponible. Elige otro mazo de la lista.');
+                    }
+                },
+            ],
         ]);
 
         $deck = $deckAssetService->normalizeDeck($validated['deck'] ?? null);

@@ -74,6 +74,15 @@ class TarotDeckAssetService
         return $card->image_path ?: '/images/tarot/card-placeholder.svg';
     }
 
+    public function exists(?string $deck): bool
+    {
+        if ($deck === null || $deck === '') {
+            return true;
+        }
+
+        return collect($this->decks())->pluck('value')->contains($deck);
+    }
+
     private function hasImages(string $deck): bool
     {
         return $this->imageIndex(public_path("images/tarot/{$deck}")) !== [];
