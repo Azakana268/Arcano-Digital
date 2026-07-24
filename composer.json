@@ -9,7 +9,8 @@
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
-    "laravel/pint": "^1.13"
+    "laravel/pint": "^1.13",
+    "phpunit/phpunit": "^12.5"
   },
   "autoload": {
     "psr-4": {
